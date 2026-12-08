@@ -56,7 +56,7 @@
     "typescript": "^5.1.6",
     "urql": "^3.0.3",
     "viem": "^2.38.3",
-    "ws": "^8.18.3"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^2.13.11",
