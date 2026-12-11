@@ -49,7 +49,7 @@ The core engine uses [discord.js](https://discord.js.org/). Entry point: `src/in
 
 - **Project queries** — `#[n] [project]`, `#?`, etc. `ArtIndexerBot` indexes projects from Hasura and routes to `ProjectBot` instances. Curated artist channels are configured in `ProjectConfig/channels.json` (string/token triggers). Optional named mappings live in `ProjectConfig/projectBots.json` + `NamedMappings/`.
 
-- **Sales / listings** — OpenSea Stream API (`OpenSeaListBot` / `OpenSeaSaleBot`) with REST poll backfill (`OpenSeaEventsPollBot`). Discord routing is in `Utils/activityTriager.ts`.
+- **Sales / listings** — OpenSea Stream API (`OpenSeaListBot` / `OpenSeaSaleBot`) with REST poll backfill (`OpenSeaEventsPollBot`). Listings on GONDI's own marketplace come from its public API (`GondiListPollBot`). Discord routing is in `Utils/activityTriager.ts`.
 
 - **Mints** — Hasura calls `POST /new-mint` (header `webhook_secret`). `MintBot` waits for media-proxy images, then posts using `mintBotConfig.json`.
 

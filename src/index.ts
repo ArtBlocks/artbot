@@ -40,6 +40,7 @@ import { LocalStorage } from 'node-localstorage'
 import { OpenSeaListBot } from './Classes/APIBots/OpenSeaListBot'
 import { OpenSeaSaleBot } from './Classes/APIBots/OpenSeaSaleBot'
 import { OpenSeaEventsPollBot } from './Classes/APIBots/OpenSeaEventsPollBot'
+import { GondiListPollBot } from './Classes/APIBots/GondiListPollBot'
 import {
   waitForStudioContracts,
   waitForEngineContracts,
@@ -1007,6 +1008,12 @@ const initOpenSeaApiPollingBots = async () => {
 
   logger.info(
     'OpenSea API polling bot initialized successfully (sales backfill only)'
+  )
+
+  // GONDI's own listings never reach the OpenSea stream
+  const GONDI_POLL_TIME_MS = 60000
+  botsToCleanup.push(
+    new GondiListPollBot(GONDI_POLL_TIME_MS, allContracts, openSeaListBot)
   )
 }
 

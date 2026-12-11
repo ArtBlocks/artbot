@@ -22,6 +22,19 @@ import {
 import { ItemListedEvent } from '@opensea/stream-js'
 import { logger } from '../../logger'
 
+export interface NormalizedListing {
+  chainId: number
+  contractAddress: string
+  tokenId: string
+  price: number
+  currency: string
+  owner: string
+  /** Marketplace the listing is on */
+  platform: string
+  /** Page to buy the token on */
+  platformUrl?: string
+}
+
 /**
  * Bot for handling OpenSea stream listing events
  * Similar to ReservoirListBot but for OpenSea stream data
@@ -67,8 +80,6 @@ export class OpenSeaListBot {
    * @param payload - OpenSea stream payload
    */
   async buildDiscordMessage(payload: ItemListedEvent['payload']) {
-    const embed = new EmbedBuilder()
-
     // Parse the NFT ID to get contract and token info
     const nftInfo = parseNftId(payload.item.nft_id)
     if (!nftInfo) {
@@ -76,14 +87,33 @@ export class OpenSeaListBot {
       return
     }
 
-    const { contractAddress, tokenId } = nftInfo
+    await this.handleNormalizedListing({
+      chainId: nftInfo.chainId,
+      contractAddress: nftInfo.contractAddress,
+      tokenId: nftInfo.tokenId,
+      price: parseFloat(parseFloat(payload.payment_token.eth_price).toFixed(4)),
+      currency: payload.payment_token.symbol,
+      owner: payload.maker.address,
+      platform: 'OpenSea',
+      platformUrl: payload.item.permalink,
+    })
+  }
+
+  /**
+   * Builds and sends the Discord embed for a listing from any marketplace
+   */
+  async handleNormalizedListing(listing: NormalizedListing) {
+    const embed = new EmbedBuilder()
+    const {
+      chainId,
+      contractAddress,
+      tokenId,
+      price,
+      currency,
+      owner,
+      platform,
+    } = listing
     const priceText = 'List Price'
-    const price = parseFloat(
-      parseFloat(payload.payment_token.eth_price).toFixed(4)
-    )
-    const currency = payload.payment_token.symbol
-    const owner = payload.maker.address
-    const platform = 'OpenSea'
 
     // Check for duplicate listings (same token, similar price)
     if (
@@ -91,7 +121,7 @@ export class OpenSeaListBot {
       Math.abs(this.recentListings[tokenId].price - price) <=
         IDENTICAL_TOLERANCE
     ) {
-      logger.debug({ tokenId }, 'Skipping identical OpenSea relisting')
+      logger.debug({ tokenId, platform }, 'Skipping identical relisting')
       return
     }
     this.recentListings[tokenId] = { price, timestamp: Date.now() }
@@ -101,19 +131,19 @@ export class OpenSeaListBot {
 
     // Skip banned addresses
     if (BAN_ADDRESSES.has(owner)) {
-      logger.info({ owner }, 'Skipping OpenSea listing from banned address')
+      logger.info({ owner, platform }, 'Skipping listing from banned address')
       return
     }
 
     try {
       // Get Art Blocks metadata response for the item (same as ReservoirListBot)
-      const tokenApiUrl = getTokenApiUrl(nftInfo.chainId, contractAddress, tokenId)
+      const tokenApiUrl = getTokenApiUrl(chainId, contractAddress, tokenId)
       const artBlocksData = (await fetch(tokenApiUrl).then((r) =>
         r.json()
       )) as ArtBlocksTokenData
       const tokenUrl = getTokenUrl(
         artBlocksData.external_url ?? '',
-        nftInfo.chainId,
+        chainId,
         contractAddress,
         tokenId
       )
@@ -162,14 +192,14 @@ export class OpenSeaListBot {
 
       embed.addFields(...fields)
 
-      const platformUrl = payload.item.permalink
+      const platformUrl = listing.platformUrl
 
       embed.setTitle(title)
       if (platformUrl) {
         embed.setURL(platformUrl + LISTING_UTM)
       }
       if (artBlocksData.collection_name) {
-        logger.info({ name: artBlocksData.name }, 'OpenSea LIST')
+        logger.info({ name: artBlocksData.name, platform }, 'LIST')
         sendEmbedToListChannels(
           this.bot,
           embed,
@@ -178,7 +208,7 @@ export class OpenSeaListBot {
         )
       }
     } catch (error) {
-      logger.error({ err: error }, 'Error building OpenSea listing message')
+      logger.error({ err: error, platform }, 'Error building listing message')
     }
   }
 
