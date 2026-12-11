@@ -37,6 +37,14 @@ export interface OpenSeaEvent {
   closing_date?: number // Used in sale events
   event_timestamp: number
   is_private_listing?: boolean
+  marketplace?: string // Where the sale happened, e.g. 'opensea', 'gondi', 'blur'
+}
+
+// Display names for the marketplaces the events API reports; others show as sent
+const MARKETPLACE_NAMES: Record<string, string> = {
+  opensea: 'OpenSea',
+  gondi: 'GONDI',
+  blur: 'Blur',
 }
 
 export interface OpenSeaAsset {
@@ -355,6 +363,9 @@ export class OpenSeaEventsPollBot extends APIPollBot {
     // API poll bot currently only queries Ethereum mainnet contracts
     const normalized: NormalizedOpenSeaSale = {
       source: 'api',
+      platform: saleEvent.marketplace
+        ? MARKETPLACE_NAMES[saleEvent.marketplace] ?? saleEvent.marketplace
+        : undefined,
       chainId: 1,
       osAssetId: `ethereum/${contractAddress}/${tokenId}`,
       contractAddress,
