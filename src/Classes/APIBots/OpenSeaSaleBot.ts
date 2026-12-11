@@ -29,6 +29,8 @@ import { logger } from '../../logger'
 
 export interface NormalizedOpenSeaSale {
   source: 'stream' | 'api'
+  /** Marketplace the sale happened on; OpenSea when left out */
+  platform?: string
   chainId: number
   osAssetId: string
   contractAddress: string
@@ -148,7 +150,7 @@ export class OpenSeaSaleBot {
     const currency = sale.currency
     const seller = sale.seller
     const buyer = sale.buyer
-    let platform = 'OpenSea'
+    const platform = sale.platform ?? 'OpenSea'
 
     const timestamp = new Date(sale.timestamp).getTime()
     const now = Date.now()
@@ -179,7 +181,6 @@ export class OpenSeaSaleBot {
     this.recentSales[compositeKey] = { price, timestamp: Date.now() }
 
     embed.setColor(this.saleColor)
-    platform = 'OpenSea'
 
     // Skip banned addresses
     if (BAN_ADDRESSES.has(seller)) {
