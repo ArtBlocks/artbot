@@ -40,7 +40,7 @@ import { LocalStorage } from 'node-localstorage'
 import { OpenSeaListBot } from './Classes/APIBots/OpenSeaListBot'
 import { OpenSeaSaleBot } from './Classes/APIBots/OpenSeaSaleBot'
 import { OpenSeaEventsPollBot } from './Classes/APIBots/OpenSeaEventsPollBot'
-import { GondiListPollBot } from './Classes/APIBots/GondiListPollBot'
+import { GondiListStreamBot } from './Classes/APIBots/GondiListStreamBot'
 import {
   waitForStudioContracts,
   waitForEngineContracts,
@@ -1011,10 +1011,7 @@ const initOpenSeaApiPollingBots = async () => {
   )
 
   // GONDI's own listings never reach the OpenSea stream
-  const GONDI_POLL_TIME_MS = 60000
-  botsToCleanup.push(
-    new GondiListPollBot(GONDI_POLL_TIME_MS, allContracts, openSeaListBot)
-  )
+  botsToCleanup.push(new GondiListStreamBot(allContracts, openSeaListBot))
 }
 
 // Helper function to check if an OpenSea NFT ID contains any of our tracked contracts
