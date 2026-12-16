@@ -50,6 +50,7 @@ src/index.ts
   │     MessageCreate → # commands OR smartBotResponse
   ├── OpenSea WebSocket stream → OpenSeaListBot / OpenSeaSaleBot → activityTriager
   ├── OpenSeaEventsPollBot (sales backfill, 30s) — starts with the stream, not after Discord
+  ├── GondiListStreamBot (GONDI-native listings, `gondi/stream` websocket) → OpenSeaListBot
   ├── MintBot (queue + media-proxy poll → Discord if connected, Twitter if connected)
   ├── ScheduleBot (birthdays + optional trivia; starts once Discord is ready)
   └── TwitterBot (optional, TWITTER_ENABLED)
